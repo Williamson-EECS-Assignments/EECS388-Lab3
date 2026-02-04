@@ -11,10 +11,8 @@
 /******************************************************************************
  *   Static functions
  *******************************************************************************/
-static void turnOffPWM(uint8_t timer)
-{
-	switch (timer)
-	{
+static void turnOffPWM(uint8_t timer) {
+	switch (timer) {
 		#if defined(TCCR1A) && defined(COM1A1)
 		case TIMER1A:   cbi(TCCR1A, COM1A1);    break;
 		#endif
@@ -24,15 +22,15 @@ static void turnOffPWM(uint8_t timer)
 		#if defined(TCCR1A) && defined(COM1C1)
 		case TIMER1C:   cbi(TCCR1A, COM1C1);    break;
 		#endif
-		
+
 		#if defined(TCCR2) && defined(COM21)
 		case  TIMER2:   cbi(TCCR2, COM21);      break;
 		#endif
-		
+
 		#if defined(TCCR0A) && defined(COM0A1)
 		case  TIMER0A:  cbi(TCCR0A, COM0A1);    break;
 		#endif
-		
+
 		#if defined(TCCR0A) && defined(COM0B1)
 		case  TIMER0B:  cbi(TCCR0A, COM0B1);    break;
 		#endif
@@ -42,7 +40,7 @@ static void turnOffPWM(uint8_t timer)
 		#if defined(TCCR2A) && defined(COM2B1)
 		case  TIMER2B:  cbi(TCCR2A, COM2B1);    break;
 		#endif
-		
+
 		#if defined(TCCR3A) && defined(COM3A1)
 		case  TIMER3A:  cbi(TCCR3A, COM3A1);    break;
 		#endif
@@ -55,17 +53,17 @@ static void turnOffPWM(uint8_t timer)
 
 		#if defined(TCCR4A) && defined(COM4A1)
 		case  TIMER4A:  cbi(TCCR4A, COM4A1);    break;
-		#endif					
+		#endif
 		#if defined(TCCR4A) && defined(COM4B1)
 		case  TIMER4B:  cbi(TCCR4A, COM4B1);    break;
 		#endif
 		#if defined(TCCR4A) && defined(COM4C1)
 		case  TIMER4C:  cbi(TCCR4A, COM4C1);    break;
-		#endif			
+		#endif
 		#if defined(TCCR4C) && defined(COM4D1)
 		case TIMER4D:	cbi(TCCR4C, COM4D1);	break;
-		#endif			
-			
+		#endif
+
 		#if defined(TCCR5A)
 		case  TIMER5A:  cbi(TCCR5A, COM5A1);    break;
 		case  TIMER5B:  cbi(TCCR5A, COM5B1);    break;
@@ -86,8 +84,7 @@ static void turnOffPWM(uint8_t timer)
  *          Delay execution of the next instruction by amount specified by
  * 			'ms'. Configured for 16MHz ATMega328P clock
  *******************************************************************************/
- void delay_ms(unsigned long ms)
-{
+ void delay_ms(unsigned long ms) {
 	uint32_t start = micros();
 
 	while (ms > 0) {
@@ -107,73 +104,70 @@ static void turnOffPWM(uint8_t timer)
  *          GPIO specified by 'pin' will be configured in the mode specified by
  * 			'mode' (either GPIO_OUTPUT or GPIO_INPUT)
  *******************************************************************************/
-void gpio_mode(uint8_t pin, uint8_t mode)
-{
-uint8_t bit = digitalPinToBitMask(pin);
-uint8_t port = digitalPinToPort(pin);
-volatile uint8_t *reg, *out;
+void gpio_mode(uint8_t pin, uint8_t mode) {
+	uint8_t bit = digitalPinToBitMask(pin);
+	uint8_t port = digitalPinToPort(pin);
+	volatile uint8_t *reg, *out;
 
-if (port == NOT_A_PIN) return;
+	if (port == NOT_A_PIN) return;
 
-reg = portModeRegister(port);
-out = portOutputRegister(port);
+	reg = portModeRegister(port);
+	out = portOutputRegister(port);
 
-if (mode == GPIO_INPUT) { 
-	uint8_t oldSREG = SREG;
-            cli();
-	*reg &= ~bit;
-	*out &= ~bit;
-	SREG = oldSREG;
-} else if (mode == INPUT_PULLUP) {
-	uint8_t oldSREG = SREG;
-            cli();
-	*reg &= ~bit;
-	*out |= bit;
-	SREG = oldSREG;
-} else {
-	uint8_t oldSREG = SREG;
-            cli();
-	*reg |= bit;
-	SREG = oldSREG;
-    }
+	if (mode == GPIO_INPUT) { 
+		uint8_t oldSREG = SREG;
+				cli();
+		*reg &= ~bit;
+		*out &= ~bit;
+		SREG = oldSREG;
+	} else if (mode == INPUT_PULLUP) {
+		uint8_t oldSREG = SREG;
+				cli();
+		*reg &= ~bit;
+		*out |= bit;
+		SREG = oldSREG;
+	} else {
+		uint8_t oldSREG = SREG;
+				cli();
+		*reg |= bit;
+		SREG = oldSREG;
+		}
 
-return;
+	return;
 }
 
-void gpio_write(uint8_t pin, uint8_t val)
-{
-uint8_t timer = digitalPinToTimer(pin);
-uint8_t bit = digitalPinToBitMask(pin);
-uint8_t port = digitalPinToPort(pin);
-volatile uint8_t *out;
+void gpio_write(uint8_t pin, uint8_t val) {
+	uint8_t timer = digitalPinToTimer(pin);
+	uint8_t bit = digitalPinToBitMask(pin);
+	uint8_t port = digitalPinToPort(pin);
+	volatile uint8_t *out;
 
-if (port == NOT_A_PIN) return;
-// If the pin that support PWM output, we need to turn it off
-// before doing a digital write.
-if (timer != NOT_ON_TIMER) 
-	{
-	turnOffPWM(timer);
+	if (port == NOT_A_PIN) return;
+	// If the pin that support PWM output, we need to turn it off
+	// before doing a digital write.
+	if (timer != NOT_ON_TIMER) {
+		turnOffPWM(timer);
 	}
 
-out = portOutputRegister(port);
+	out = portOutputRegister(port);
 
-uint8_t oldSREG = SREG;
-cli();
+	uint8_t oldSREG = SREG;
+	cli();
 
-if (val == OFF) {
-	*out &= ~bit;
-} else {
-	*out |= bit;
-}
+	if (val == OFF) {
+		*out &= ~bit;
+	} else {
+		*out |= bit;
+	}
 
-SREG = oldSREG;
-return;
+	SREG = oldSREG;
+	return;
 }
 
 void uart_init() {
     /* Task 1.0 - Calculate ubrr value */
-	//uint16_t ubrr = xxx; 			// For 9600 baud with 16 MHz clock, uncomment this line after calculating 'xxx'  
-    uint16_t ubrr;					// Delete this line when you find the right value for ubrr
+	//uint16_t ubrr = xxx; 	// For 9600 baud with 16 MHz clock, uncomment this line after calculating 'xxx'  
+    uint16_t ubrr;			// Delete this line when you find the right value for ubrr
 	UBRR0H = (ubrr >> 8);
     UBRR0L = ubrr;
 
@@ -183,7 +177,7 @@ void uart_init() {
 	UCSR0C = (1 << UCSZ01) | (1 << UCSZ00); // 8-bit data, leaves parity/stop/mode to defaults (no parity, 1 stop, async)
 }
 
-void ser_printline(const char *str) {
+void ser_printline(const char* str) {
     while (*str) {
         ser_write(*str++); // Send characters one by one
     }
@@ -193,8 +187,7 @@ void ser_printline(const char *str) {
 
 char ser_read() {
 	/* Task 1.3 - Implement the busy-wait for data to be received using a while() loop */
-	while( 1 )		//Replace this line when you finish the new while() loop
-	{}
+	while(1);		//Replace this line when you finish the new while() loop
 
 	return UDR0; // Return received byte from buffer
 }

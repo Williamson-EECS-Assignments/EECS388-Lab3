@@ -13,13 +13,12 @@
  *      Post condition: 
  *          Prints out the received character to the Serial Monitor
  *******************************************************************************/
-static void echo(const char c) 
-{
-ser_printline("You typed: " );
-ser_write( c );
-ser_write( '\n' );
+static void echo(const char c)  {
+    ser_printline("You typed: ");
+    ser_write(c);
+    ser_write('\n');
 
-return;
+    return;
 }
 
 /******************************************************************************
@@ -30,15 +29,14 @@ return;
  *          Runs initialization calls one time on power up
  *          Input/Output (IO) pins are configured
  *******************************************************************************/
-void setup() 
-{
-gpio_mode(GPIO_13, GPIO_OUTPUT);
-gpio_mode(GPIO_12, GPIO_OUTPUT);
-gpio_mode(GPIO_11, GPIO_OUTPUT);
+void setup() {
+    gpio_mode(GPIO_13, GPIO_OUTPUT);
+    gpio_mode(GPIO_12, GPIO_OUTPUT);
+    gpio_mode(GPIO_11, GPIO_OUTPUT);
 
-uart_init();
+    uart_init();
 
-return;
+    return;
 }
 
 /******************************************************************************
@@ -49,17 +47,16 @@ return;
  *          Performs a single iteration of the system's function
  *          Repeates indefinetely unless the board is reset or powered off
  *******************************************************************************/
-void loop() 
-{
-char char_rcvd;   /* use this to hold the received character */
+void loop()  {
+    char char_rcvd;   /* use this to hold the received character */
 
-ser_printline("Type 'r' for red, 'g' for green, or 'b' for blue");
+    ser_printline("Type 'r' for red, 'g' for green, or 'b' for blue");
 
-char_rcvd = ser_read();
-/* Task 1.4 - Implement logic for enabling red/green/blue LED */
+    char_rcvd = ser_read();
+    /* Task 1.4 - Implement logic for enabling red/green/blue LED */
 
 
-echo(char_rcvd);  /* echo back the received character to serial monitor */
+    echo(char_rcvd);  /* echo back the received character to serial monitor */
 
-return;
+    return;
 }
