@@ -183,9 +183,10 @@ void ser_printline(const char* str) {
 
 char ser_read() {
 	/* Task 1.3 - Implement the busy-wait for data to be received using a while() loop */
-	while(!(UCSR0A & (1 << RXC0)));
+	/* Task 1.5 - Implement using pointers and pointer operators */
+	while (!(*(volatile uint8_t*)(0xC0) & (1 << 7)));
 
-	return UDR0; // Return received byte from buffer
+	return *(volatile uint8_t*)(0xC6); // Return received byte from buffer
 }
 
 void ser_write(const char c) {
