@@ -5,6 +5,10 @@
 
 #include "eecs_388_lib.h"
 
+#define SET_RGB(_r, _g, _b) gpio_write(GPIO_13, _r); \
+                            gpio_write(GPIO_12, _g); \
+                            gpio_write(GPIO_11, _b)
+
 /******************************************************************************
  *   Function: echo() - Print the received character back to the terminal
  *      Pre condition: 
@@ -30,9 +34,9 @@ static void echo(const char c)  {
  *          Input/Output (IO) pins are configured
  *******************************************************************************/
 void setup() {
-    gpio_mode(GPIO_13, GPIO_OUTPUT);
-    gpio_mode(GPIO_12, GPIO_OUTPUT);
-    gpio_mode(GPIO_11, GPIO_OUTPUT);
+    gpio_mode(GPIO_13, GPIO_OUTPUT); // red
+    gpio_mode(GPIO_12, GPIO_OUTPUT); // green
+    gpio_mode(GPIO_11, GPIO_OUTPUT); // blue
 
     uart_init();
 }
@@ -52,7 +56,21 @@ void loop()  {
 
     char_rcvd = ser_read();
     /* Task 1.4 - Implement logic for enabling red/green/blue LED */
+    switch (char_rcvd) {
+        case 'r':
+            SET_RGB(ON, OFF, OFF);
+        break;
 
+        case 'g':
+            SET_RGB(OFF, ON, OFF);
+        break;
 
-    echo(char_rcvd);  /* echo back the received character to serial monitor */
+        case 'b':
+            SET_RGB(OFF, OFF, ON);
+        break;
+
+        default:
+            ser_printline("Unknown color");
+            SET_RGB(OFF, OFF, OFF);
+    }
 }
