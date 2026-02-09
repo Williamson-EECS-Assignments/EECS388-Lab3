@@ -163,12 +163,12 @@ void gpio_write(uint8_t pin, uint8_t val) {
 
 void uart_init() {
     /* Task 1.0 - Calculate ubrr value */
-	uint16_t ubrr = 103; 	// For 9600 baud with 16 MHz clock, uncomment this line after calculating 'xxx'
+	uint16_t ubrr = 103; 	// For 9600 baud with 16 MHz clock
 	UBRR0H = (ubrr >> 8);
     UBRR0L = ubrr;
 
 	/* Task 1.1 - Enable UART receiver */
-    UCSR0B = (1 << TXEN0);   // Enable transmitter
+    UCSR0B = (1 << TXEN0) | (1 << RXEN0);   // Enable transmitter and receiver
 
 	UCSR0C = (1 << UCSZ01) | (1 << UCSZ00); // 8-bit data, leaves parity/stop/mode to defaults (no parity, 1 stop, async)
 }
