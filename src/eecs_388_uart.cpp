@@ -35,8 +35,6 @@ void setup() {
     gpio_mode(GPIO_11, GPIO_OUTPUT);
 
     uart_init();
-
-    return;
 }
 
 /******************************************************************************
@@ -57,6 +55,4 @@ void loop()  {
 
 
     echo(char_rcvd);  /* echo back the received character to serial monitor */
-
-    return;
 }

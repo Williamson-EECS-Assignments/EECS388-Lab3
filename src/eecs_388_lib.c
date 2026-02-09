@@ -89,7 +89,7 @@ static void turnOffPWM(uint8_t timer) {
 
 	while (ms > 0) {
 		yield();
-		while ( ms > 0 && (micros() - start) >= 1000) {
+		while (ms > 0 && (micros() - start) >= 1000) {
 			ms--;
 			start += 1000;
 		}
@@ -131,9 +131,7 @@ void gpio_mode(uint8_t pin, uint8_t mode) {
 				cli();
 		*reg |= bit;
 		SREG = oldSREG;
-		}
-
-	return;
+	}
 }
 
 void gpio_write(uint8_t pin, uint8_t val) {
@@ -161,13 +159,11 @@ void gpio_write(uint8_t pin, uint8_t val) {
 	}
 
 	SREG = oldSREG;
-	return;
 }
 
 void uart_init() {
     /* Task 1.0 - Calculate ubrr value */
-	//uint16_t ubrr = xxx; 	// For 9600 baud with 16 MHz clock, uncomment this line after calculating 'xxx'  
-    uint16_t ubrr;			// Delete this line when you find the right value for ubrr
+	uint16_t ubrr = 103; 	// For 9600 baud with 16 MHz clock, uncomment this line after calculating 'xxx'
 	UBRR0H = (ubrr >> 8);
     UBRR0L = ubrr;
 
@@ -193,9 +189,7 @@ char ser_read() {
 }
 
 void ser_write(const char c) {
-    while (!(UCSR0A & (1 << UDRE0))) {
-        // Wait until transmit buffer is empty
-    }
+    while (!(UCSR0A & (1 << UDRE0))); // Wait until transmit buffer is empty
     UDR0 = c; // Load data into transmit register
 }
 
